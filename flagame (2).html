@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flag Country Quiz</title>
+  <style>
+    html,body{height:100%;margin:0;}
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#111928 0%,#212674 100%);
+      font-family:'Segoe UI',Arial,sans-serif;
+      color:#e5e9f7;
+    }
+    .navbar {
+      display:flex;
+      gap:1em;
+      justify-content:center;
+      align-items:center;
+      background:rgba(22,34,60,0.92);
+      padding:1.2em 0 .8em 0;
+      box-shadow:0 3px 18px #16367933;
+      position:sticky;top:0;z-index:3;
+    }
+    .navBtn {
+      background:linear-gradient(90deg,#283774,#2650b6);
+      color:#f6f8ff;
+      border:none;
+      border-radius:13px;
+      font-size:1.07em;
+      padding:.7em 2em;
+      cursor:pointer;
+      letter-spacing:.06em;
+      box-shadow:0 2px 10px #081d4484;
+      font-weight:500;
+      margin:0 .3em;
+      outline:2px solid transparent;
+      transition:.18s;
+    }
+    .navBtn.active, .navBtn:hover, .navBtn:focus {
+      background:#2650b6;
+      color:#fff;
+      outline:2px solid #2cbcf7cc;
+      scale:1.05;
+    }
+    .page-area {
+      display:flex;justify-content:center;align-items:center;
+      min-height:calc(100vh - 72px);
+    }
+    .card {
+      background:rgba(30,40,65,0.80);
+      border-radius:20px;
+      box-shadow:0 4px 24px #16367944;
+      padding:2.5em 2em 1.5em 2em;
+      text-align:center;
+      min-width:320px;
+      max-width:350px;
+      border:1.5px solid #32499f70;
+      backdrop-filter:blur(3px);
+      animation:fadeIn .8s;
+    }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .homeTitle { font-size:2em; margin-bottom:.6em; }
+    .flag {
+      font-size:4em;letter-spacing:.12em;padding-bottom:.25em;font-weight:600;filter:drop-shadow(0 2px 8px #001c3a66);
+    }
+    .choices { display:grid;gap:1em;margin:1.8em 0 1em 0;}
+    .choiceBtn {
+      background:linear-gradient(90deg,#222b5e88,#26408e88);
+      border:none;
+      color:#e5eafd;
+      border-radius:15px;
+      font-size:1.08em;
+      padding:.8em 0;
+      transition:.2s;
+      cursor:pointer;
+      box-shadow:0 2px 7px #06207122;
+      letter-spacing:.06em;
+      outline:1.5px solid transparent;
+    }
+    .choiceBtn:hover,.choiceBtn:focus {
+      outline:1.5px solid #2cbcf7cc;
+      background:#183f6c;
+      color:#fff;
+      scale:1.03;
+    }
+    #feedback {
+      margin:1.2em 0 -.1em 0;
+      font-size:1.04em;
+      min-height:1.5em;
+      transition:.32s;
+      letter-spacing:.01em;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <button class="navBtn active" id="homeNavBtn" onclick="showPage('home')">Home</button>
+    <button class="navBtn" id="quizNavBtn" onclick="showPage('quiz')">Quiz</button>
+  </nav>
+  <div class="page-area">
+    <!-- HOME PAGE -->
+    <div class="card" id="homePage">
+      <div class="homeTitle">Welcome to the Flag Country Quiz!</div>
+      <div>
+        Ready to test your knowledge of world flags? <br><br>
+        Click "Quiz" above to get started or stay here for information and encouragement.<br><br>
+        Every quiz round gives you a flag and four possible answers. Good luck!
+      </div>
+    </div>
+  
+    <!-- QUIZ PAGE -->
+    <div class="card" id="quizPage" style="display:none;">
+      <div class="flag" id="flag"></div>
+      <div id="question">Which country's flag is this?</div>
+      <div class="choices" id="choices"></div>
+      <div id="feedback"></div>
+    </div>
+  </div>
+  <script>
+    // Navigation system
+    function showPage(page) {
+      // Toggle page content
+      document.getElementById('homePage').style.display = (page === 'home') ? 'block' : 'none';
+      document.getElementById('quizPage').style.display = (page === 'quiz') ? 'block' : 'none';
+      // Toggle nav button styles
+      document.getElementById('homeNavBtn').classList.toggle('active', page === 'home');
+      document.getElementById('quizNavBtn').classList.toggle('active', page === 'quiz');
+      // If going to quiz, load next question
+      if(page === 'quiz') next();
+    }
+    // -- Quiz Logic --
+    const questions = [
+      {flag:'🇫🇷', answer:'France', opts:['France','Italy','Brazil','Russia']},
+      {flag:'🇯🇵', answer:'Japan', opts:['China','Korea','Japan','Vietnam']},
+      {flag:'🇬🇧', answer:'United Kingdom', opts:['Australia','Canada','United Kingdom','Germany']},
+      {flag:'🇧🇷', answer:'Brazil', opts:['Argentina','Brazil','Portugal','Mexico']},
+      {flag:'🇺🇸', answer:'United States', opts:['France','United States','Norway','Uruguay']},
+      {flag:'🇮🇳', answer:'India', opts:['Ireland','India','Iran','Italy']},
+      {flag:'🇩🇪', answer:'Germany', opts:['Germany','Belgium','Spain','Austria']},
+      {flag:'🇦🇺', answer:'Australia', opts:['New Zealand','United Kingdom','Australia','Greece']},
+      {flag:'🇨🇦', answer:'Canada', opts:['Canada','Denmark','Switzerland','Poland']},
+      {flag:'🇪🇸', answer:'Spain', opts:['Spain','Germany','Peru','Belgium']}
+    ];
+    let current = 0, shuffle = arr => arr.sort(()=>Math.random()-.5);
+    function next() {
+      document.getElementById('feedback').textContent = '';
+      current = Math.floor(Math.random()*questions.length);
+      const {flag, opts} = questions[current];
+      document.getElementById('flag').textContent = flag;
+      let c = document.getElementById('choices'); c.innerHTML='';
+      shuffle([...opts]).forEach(opt=>{
+        let b=document.createElement('button');
+        b.textContent=opt; b.className='choiceBtn';
+        b.onclick=()=>check(opt);
+        c.appendChild(b);
+      });
+    }
+    function check(sel) {
+      let correct = questions[current].answer;
+      let fb = document.getElementById('feedback');
+      if(sel===correct) {
+        fb.textContent = "That's right! New flag coming up...";
+        setTimeout(next,1100);
+      } else {
+        fb.textContent = "Not quite. Try again!";
+      }
+    }
+    // Always show home at start
+    showPage('home');
+  </script>
+</body>
+</html>
